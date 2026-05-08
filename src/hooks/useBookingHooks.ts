@@ -11,8 +11,12 @@ export interface BookingPreviewParams {
 export const useBookingPreview = () => {
   return useMutation({
     mutationFn: async (params: BookingPreviewParams) => {
-      const { data } = await client.post('/bookings/preview', params);
-      return data;
+      const response = await client.post<any>('/bookings/preview', params);
+      const d = response.data.data;
+      return {
+        ...d,
+        totalPrice: d.totalAmount, // Map for UI consistency
+      };
     },
   });
 };
@@ -20,8 +24,14 @@ export const useBookingPreview = () => {
 export const useCreateBooking = () => {
   return useMutation({
     mutationFn: async (bookingData: any) => {
-      const { data } = await client.post('/bookings', bookingData);
-      return data;
+      const response = await client.post<any>('/bookings', bookingData);
+      const d = response.data.data;
+      return {
+        ...d,
+        checkIn: d.check_in,
+        checkOut: d.check_out,
+        totalPrice: d.total_amount, // Map for UI consistency
+      };
     },
     onSuccess: () => {
       toast.success('Booking created successfully!');
@@ -33,8 +43,21 @@ export const useMyBookings = () => {
   return useQuery({
     queryKey: ['bookings'],
     queryFn: async () => {
-      const { data } = await client.get('/bookings/my-bookings');
-      return data;
+      const response = await client.get<any>('/bookings/my-bookings');
+      const bookings = response.data.data;
+      
+      return bookings.map((b: any) => ({
+        ...b,
+        checkIn: b.check_in,
+        checkOut: b.check_out,
+        totalPrice: b.total_amount,
+        hotelName: b.hotel_name,
+        roomTypeName: b.room_type_name,
+        hotelLocation: b.location || 'N/A',
+        hotelImage: b.hotel_image_urls?.[0] || b.hotel_thumbnail || null,
+        // Ensure guests is at least an empty array if missing
+        guests: b.guests || [],
+      }));
     },
   });
 };

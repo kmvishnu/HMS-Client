@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { QueryProvider } from './context/QueryProvider';
 import { AuthProvider } from './context/AuthContext';
+import { SearchProvider } from './context/SearchContext';
 import './index.css';
 import App from './App.tsx';
 
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')!).render(
     <QueryProvider>
       <AuthProvider>
         <BrowserRouter>
-          <App />
+          <SearchProvider>
+            <App />
+          </SearchProvider>
           <Toaster 
             position="bottom-right"
             toastOptions={{

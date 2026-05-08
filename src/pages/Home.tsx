@@ -1,16 +1,23 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Search, MapPin, Calendar, ArrowRight } from 'lucide-react';
+import { Search, MapPin, ArrowRight } from 'lucide-react';
 import { useHomeData, useLocations } from '../api/public';
 import Button from '../components/ui/Button';
 import HotelCard from '../features/hotels/HotelCard';
 import { HotelCardSkeleton } from '../components/ui/Skeleton';
 import { motion } from 'framer-motion';
+import { useSearchContext } from '../context/SearchContext';
+import { validateDateRange, getTodayStr } from '../utils/dateUtils';
+import toast from 'react-hot-toast';
 
 const Home: React.FC = () => {
-  const [location, setLocation] = useState('');
-  const [dates, setDates] = useState({ checkIn: '', checkOut: '' });
-  const [guests, setGuests] = useState('1');
+  const { 
+    location, setLocation, 
+    checkIn, setCheckIn, 
+    checkOut, setCheckOut, 
+    guests, setGuests 
+  } = useSearchContext();
+
   const [showLocations, setShowLocations] = useState(false);
   const { data: homeData, isLoading } = useHomeData();
   const { data: locations } = useLocations(location);
@@ -18,10 +25,17 @@ const Home: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const validation = validateDateRange(checkIn, checkOut);
+    if (!validation.isValid) {
+      toast.error(validation.error || 'Please select valid dates');
+      return;
+    }
+
     const params = new URLSearchParams({
       location,
-      checkIn: dates.checkIn,
-      checkOut: dates.checkOut,
+      checkIn,
+      checkOut,
       guests,
     });
     navigate(`/search?${params.toString()}`);
@@ -118,22 +132,24 @@ const Home: React.FC = () => {
 
               {/* Dates */}
               <div className="flex-grow w-full grid grid-cols-2">
-                <div className="flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer border-r border-slate-50">
+                <div className={`flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer border-r border-slate-50 ${!checkIn && 'ring-1 ring-primary-500/20'}`}>
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check In</label>
                   <input 
                     type="date" 
                     className="bg-transparent border-none focus:outline-none w-full text-sm font-bold text-slate-500 cursor-pointer"
-                    value={dates.checkIn}
-                    onChange={(e) => setDates({ ...dates, checkIn: e.target.value })}
+                    value={checkIn}
+                    min={getTodayStr()}
+                    onChange={(e) => setCheckIn(e.target.value)}
                   />
                 </div>
-                <div className="flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer">
+                <div className={`flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer ${!checkOut && 'ring-1 ring-primary-500/20'}`}>
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check Out</label>
                   <input 
                     type="date" 
                     className="bg-transparent border-none focus:outline-none w-full text-sm font-bold text-slate-500 cursor-pointer"
-                    value={dates.checkOut}
-                    onChange={(e) => setDates({ ...dates, checkOut: e.target.value })}
+                    value={checkOut}
+                    min={checkIn || getTodayStr()}
+                    onChange={(e) => setCheckOut(e.target.value)}
                   />
                 </div>
               </div>

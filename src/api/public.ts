@@ -59,7 +59,7 @@ export const useLocations = (query: string) => {
   });
 };
 
-export const useSearch = (params: any) => {
+export const useSearch = (params: any, enabled = true) => {
   return useQuery({
     queryKey: ['search', params],
     queryFn: async () => {
@@ -72,6 +72,7 @@ export const useSearch = (params: any) => {
         minPrice: h.minPrice || 0,
       })) as Hotel[];
     },
+    enabled,
     placeholderData: (previousData) => previousData,
   });
 };
@@ -84,12 +85,26 @@ export const useHotelDetails = (id: string, checkIn?: string, checkOut?: string)
         params: { checkIn, checkOut },
       });
       const h = response.data.data;
-      return {
+      
+      // Compute minPrice from roomTypes if not at root
+      const prices = h.roomTypes?.map((r: any) => parseFloat(r.price)).filter((p: number) => !isNaN(p) && p > 0) || [];
+      const derivedMinPrice = prices.length > 0 ? Math.min(...prices) : 0;
+
+      // Derive root availability if not provided (should be true if any room is available)
+      const derivedAvailability = h.available !== undefined ? Boolean(h.available) : (h.roomTypes?.some((r: any) => r.available !== false) ?? false);
+
+      const finalMinPrice = h.minPrice || parseFloat(h.starting_price) || derivedMinPrice || 0;
+
+      const transformed = {
         ...h,
         id: h.id.toString(),
         images: h.image_urls || h.images || [],
-        minPrice: parseFloat(h.starting_price) || h.minPrice || 0,
+        minPrice: finalMinPrice,
+        available: derivedAvailability,
       };
+
+      console.log('Hotel details transformed:', transformed);
+      return transformed;
     },
   });
 };

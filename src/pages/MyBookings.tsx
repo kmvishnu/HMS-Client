@@ -7,6 +7,7 @@ import StatusBadge from '../components/ui/StatusBadge';
 import Card from '../components/ui/Card';
 import EmptyState from '../components/ui/EmptyState';
 import { isAfter, parseISO } from 'date-fns';
+import { formatDateForUI } from '../utils/dateUtils';
 
 const MyBookings: React.FC = () => {
   const navigate = useNavigate();
@@ -62,21 +63,21 @@ const MyBookings: React.FC = () => {
                 <div className="flex items-center gap-6">
                   <div className="h-20 w-20 rounded-2xl overflow-hidden shadow-sm shrink-0">
                     <img 
-                      src={booking.roomType?.hotel?.images?.[0] || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=200'} 
+                      src={booking.hotelImage || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=200'} 
                       alt="Hotel" 
                       className="w-full h-full object-cover" 
                     />
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg">{booking.roomType?.hotel?.name || 'Grand Hyatt'}</h3>
+                    <h3 className="font-bold text-slate-900 text-lg">{booking.hotelName}</h3>
                     <div className="flex items-center gap-4 mt-1">
                       <div className="flex items-center gap-1.5 text-sm text-slate-500">
                         <Calendar size={14} />
-                        <span>{booking.checkIn} − {booking.checkOut}</span>
+                        <span>{formatDateForUI(booking.checkIn)} − {formatDateForUI(booking.checkOut)}</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-sm text-slate-500">
                         <MapPin size={14} />
-                        <span>{booking.roomType?.hotel?.location || 'Dubai'}</span>
+                        <span>{booking.hotelLocation}</span>
                       </div>
                     </div>
                   </div>
@@ -112,7 +113,7 @@ const MyBookings: React.FC = () => {
                     <div className="space-y-3 text-slate-700 font-medium">
                       <div className="flex items-center gap-2"><Clock size={16} className="text-primary-500" /> 15:00 Check-in</div>
                       <div className="flex items-center gap-2"><Clock size={16} className="text-primary-500" /> 11:00 Check-out</div>
-                      <div className="text-sm text-slate-500 mt-2">Room: {booking.roomType?.name}</div>
+                      <div className="text-sm text-slate-500 mt-2">Room: {booking.roomTypeName}</div>
                     </div>
                   </div>
                   <div className="flex flex-col items-end justify-end">

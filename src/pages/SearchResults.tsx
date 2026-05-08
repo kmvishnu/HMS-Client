@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Filter, SlidersHorizontal, X } from 'lucide-react';
 import { useSearch } from '../api/public';
@@ -7,32 +7,52 @@ import { HotelCardSkeleton } from '../components/ui/Skeleton';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import EmptyState from '../components/ui/EmptyState';
+import { useSearchContext } from '../context/SearchContext';
+import { validateDateRange } from '../utils/dateUtils';
 
 const SearchResults: React.FC = () => {
+  const { 
+    location,
+    checkIn, setCheckIn, 
+    checkOut, setCheckOut, 
+    guests
+  } = useSearchContext();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  // Get values from URL
-  const location = searchParams.get('location') || '';
-  const checkIn = searchParams.get('checkIn') || '';
-  const checkOut = searchParams.get('checkOut') || '';
-  const guests = searchParams.get('guests') || '1';
+  // Filter local state
   const minPrice = searchParams.get('minPrice') || '';
   const maxPrice = searchParams.get('maxPrice') || '';
   const features = searchParams.get('features')?.split(',') || [];
   const page = parseInt(searchParams.get('page') || '1');
 
-  const { data, isLoading } = useSearch({
-    location,
-    checkIn,
-    checkOut,
-    guests,
-    minPrice,
-    maxPrice,
-    features: features.join(','),
-    page,
-    limit: 12,
+  // Debounced search params to avoid rapid API calls
+  const [debouncedParams, setDebouncedParams] = useState({
+    location, checkIn, checkOut, guests, minPrice, maxPrice, features, page
   });
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedParams({
+        location, checkIn, checkOut, guests, minPrice, maxPrice, features, page
+      });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [location, checkIn, checkOut, guests, minPrice, maxPrice, searchParams.get('features'), page]);
+
+  const validation = validateDateRange(debouncedParams.checkIn, debouncedParams.checkOut);
+
+  const { data, isLoading } = useSearch({
+    location: debouncedParams.location,
+    checkIn: debouncedParams.checkIn,
+    checkOut: debouncedParams.checkOut,
+    guests: debouncedParams.guests,
+    minPrice: debouncedParams.minPrice,
+    maxPrice: debouncedParams.maxPrice,
+    features: debouncedParams.features.join(','),
+    page: debouncedParams.page,
+    limit: 12,
+  }, validation.isValid);
 
   const updateFilters = (newFilters: any) => {
     const current = Object.fromEntries(searchParams.entries());
@@ -127,7 +147,17 @@ const SearchResults: React.FC = () => {
             </Button>
           </div>
 
-          {isLoading ? (
+          {!validation.isValid ? (
+            <EmptyState
+              title="Invalid Date Range"
+              description={validation.error || "Please select valid check-in and check-out dates to see available stays."}
+              actionLabel="Reset Dates"
+              onAction={() => {
+                setCheckIn('');
+                setCheckOut('');
+              }}
+            />
+          ) : isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {Array(6).fill(0).map((_, i) => <HotelCardSkeleton key={i} />)}
             </div>

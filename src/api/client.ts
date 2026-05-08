@@ -40,10 +40,11 @@ client.interceptors.response.use(
           refreshToken,
         });
 
-        localStorage.setItem('accessToken', data.accessToken);
+        const tokenData = data.data;
+        localStorage.setItem('accessToken', tokenData.accessToken);
         
         if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+          originalRequest.headers.Authorization = `Bearer ${tokenData.accessToken}`;
         }
         
         return client(originalRequest);
@@ -65,10 +66,32 @@ client.interceptors.response.use(
 
     // Global Error Handling
     const message = error.response?.data?.message || 'An unexpected error occurred';
-    
-    // Don't toast for specific errors that are handled in-component
-    if (error.response?.status !== 401 && error.response?.status !== 404) {
-      toast.error(message);
+    const status = error.response?.status;
+
+    switch (status) {
+      case 400:
+        toast.error(`Validation Error: ${message}`);
+        break;
+      case 401:
+        // Handle 401 is already mostly handled by the refresh logic above
+        // but if refresh fails, it will reach here
+        if (!originalRequest._retry) {
+           toast.error('Authentication required. Please login.');
+        }
+        break;
+      case 404:
+        toast.error('Resource not found');
+        break;
+      case 409:
+        toast.error('Conflict: This room may have just been booked. Please try again.');
+        break;
+      case 500:
+        toast.error('Server error. Please try again later.');
+        break;
+      default:
+        if (status !== 401) {
+          toast.error(message);
+        }
     }
 
     return Promise.reject(error);
