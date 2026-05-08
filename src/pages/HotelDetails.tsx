@@ -128,7 +128,7 @@ const HotelDetails: React.FC = () => {
                     </div>
                   </div>
                   <div className="w-full md:w-auto text-center md:text-right md:border-l border-slate-100 md:pl-8">
-                    <div className="text-2xl font-extrabold text-slate-900">${room.price}</div>
+                    <div className="text-2xl font-extrabold text-slate-900">₹{room.price}</div>
                     <div className="text-sm text-slate-500">per night</div>
                     <Button 
                       className="mt-4 w-full md:w-auto" 
@@ -159,7 +159,7 @@ const HotelDetails: React.FC = () => {
               </div>
 
               <div className="flex items-end gap-2 mb-8">
-                <span className="text-3xl font-extrabold text-slate-900">${hotel.minPrice}</span>
+                <span className="text-3xl font-extrabold text-slate-900">₹{hotel.minPrice}</span>
                 <span className="text-slate-500 mb-1">/ night</span>
               </div>
 
@@ -196,16 +196,16 @@ const HotelDetails: React.FC = () => {
 
               <div className="mt-8 space-y-4">
                 <div className="flex justify-between text-slate-600">
-                  <span>${hotel.minPrice} x 0 nights</span>
-                  <span>$0</span>
+                  <span>₹{hotel.minPrice} x 0 nights</span>
+                  <span>₹0</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Service fee</span>
-                  <span>$0</span>
+                  <span>₹0</span>
                 </div>
                 <div className="pt-4 border-t border-slate-100 flex justify-between">
                   <span className="font-bold text-slate-900">Total</span>
-                  <span className="font-bold text-slate-900">$0</span>
+                  <span className="font-bold text-slate-900">₹0</span>
                 </div>
               </div>
 

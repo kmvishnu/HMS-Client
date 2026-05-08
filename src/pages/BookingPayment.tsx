@@ -78,7 +78,7 @@ const BookingPayment: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    Pay ${bookingData.preview?.totalPrice} <ArrowRight size={20} className="ml-2" />
+                    Pay ₹{bookingData.preview?.totalPrice} <ArrowRight size={20} className="ml-2" />
                   </>
                 )}
               </Button>
@@ -108,7 +108,7 @@ const BookingPayment: React.FC = () => {
               </div>
               <div className="pt-4 border-t border-slate-200 flex justify-between text-base">
                 <span className="font-bold text-slate-900">Total Amount</span>
-                <span className="font-extrabold text-primary-600 text-xl">${bookingData.preview?.totalPrice}</span>
+                <span className="font-extrabold text-primary-600 text-xl">₹{bookingData.preview?.totalPrice}</span>
               </div>
             </div>
 

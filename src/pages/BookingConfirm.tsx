@@ -143,17 +143,17 @@ const BookingConfirm: React.FC = () => {
               ) : previewMutation.data ? (
                 <div className="space-y-4">
                   <div className="flex justify-between text-slate-600">
-                    <span>${bookingData.pricePerNight} x {previewMutation.data.totalNights} nights</span>
-                    <span className="font-medium text-slate-900">${bookingData.pricePerNight * previewMutation.data.totalNights}</span>
+                    <span>₹{bookingData.pricePerNight} x {previewMutation.data.totalNights} nights</span>
+                    <span className="font-medium text-slate-900">₹{bookingData.pricePerNight * previewMutation.data.totalNights}</span>
                   </div>
                   <div className="flex justify-between text-slate-600">
                     <span>Tax & Fees</span>
-                    <span className="font-medium text-slate-900">$45.00</span>
+                    <span className="font-medium text-slate-900">₹45.00</span>
                   </div>
                   <div className="pt-6 border-t border-slate-100 flex justify-between items-end">
                     <div>
                       <div className="text-sm text-slate-500 font-medium">Total (USD)</div>
-                      <div className="text-3xl font-extrabold text-slate-900">${previewMutation.data.totalPrice}</div>
+                      <div className="text-3xl font-extrabold text-slate-900">₹{previewMutation.data.totalPrice}</div>
                     </div>
                   </div>
                   

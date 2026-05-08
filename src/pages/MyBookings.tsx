@@ -84,7 +84,7 @@ const MyBookings: React.FC = () => {
 
                 <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-none pt-4 md:pt-0">
                   <div className="text-right">
-                    <div className="text-lg font-extrabold text-slate-900">${booking.totalPrice}</div>
+                    <div className="text-lg font-extrabold text-slate-900">₹{booking.totalPrice}</div>
                     <div className="text-xs text-slate-400 font-bold uppercase tracking-wider">Total Paid</div>
                   </div>
                   <div className="flex flex-col items-end gap-2">

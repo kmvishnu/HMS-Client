@@ -9,6 +9,8 @@ import { motion } from 'framer-motion';
 
 const Home: React.FC = () => {
   const [location, setLocation] = useState('');
+  const [dates, setDates] = useState({ checkIn: '', checkOut: '' });
+  const [guests, setGuests] = useState('1');
   const [showLocations, setShowLocations] = useState(false);
   const { data: homeData, isLoading } = useHomeData();
   const { data: locations } = useLocations(location);
@@ -16,7 +18,13 @@ const Home: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate(`/search?location=${encodeURIComponent(location)}`);
+    const params = new URLSearchParams({
+      location,
+      checkIn: dates.checkIn,
+      checkOut: dates.checkOut,
+      guests,
+    });
+    navigate(`/search?${params.toString()}`);
   };
 
   const selectLocation = (loc: string) => {
@@ -64,52 +72,92 @@ const Home: React.FC = () => {
           >
             <form 
               onSubmit={handleSearch}
-              className="bg-white p-2 md:p-4 rounded-3xl shadow-2xl flex flex-col md:flex-row items-center gap-2 md:gap-4 border border-white/20"
+              className="bg-white p-2 md:p-3 rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] flex flex-col lg:flex-row items-center gap-2 border border-slate-100"
             >
-              <div className="flex-grow w-full relative">
-                <div className="flex items-center px-4 py-3 rounded-2xl bg-slate-50 border border-transparent focus-within:border-primary-500/50 transition-all">
-                  <MapPin size={20} className="text-slate-400 mr-3" />
-                  <input
-                    type="text"
-                    placeholder="Where are you going?"
-                    className="bg-transparent border-none focus:outline-none w-full text-slate-900 font-medium placeholder:text-slate-400"
-                    value={location}
-                    onChange={(e) => {
-                      setLocation(e.target.value);
-                      setShowLocations(true);
-                    }}
-                    onFocus={() => setShowLocations(true)}
-                  />
+              {/* Destination */}
+              <div className="flex-grow w-full relative group">
+                <div className="flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Destination</label>
+                  <div className="flex items-center">
+                    <MapPin size={18} className="text-primary-600 mr-2" />
+                    <input
+                      type="text"
+                      placeholder="Where are you going?"
+                      className="bg-transparent border-none focus:outline-none w-full text-slate-900 font-bold placeholder:text-slate-400"
+                      value={location}
+                      onChange={(e) => {
+                        setLocation(e.target.value);
+                        setShowLocations(true);
+                      }}
+                      onFocus={() => setShowLocations(true)}
+                    />
+                  </div>
                 </div>
 
                 {/* Autocomplete Dropdown */}
                 {showLocations && locations && locations.length > 0 && (
-                  <div className="absolute top-full left-0 w-full mt-2 bg-white rounded-2xl shadow-xl border border-slate-100 z-20 py-2 overflow-hidden">
+                  <div className="absolute top-full left-0 w-full mt-4 bg-white rounded-3xl shadow-2xl border border-slate-100 z-50 py-3 overflow-hidden animate-in fade-in slide-in-from-top-2">
                     {locations.map((loc, i) => (
                       <button
                         key={i}
                         type="button"
-                        className="w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-primary-50 transition-colors text-slate-700"
+                        className="w-full flex items-center gap-4 px-6 py-4 text-left hover:bg-slate-50 transition-colors text-slate-700"
                         onClick={() => selectLocation(loc)}
                       >
-                        <MapPin size={16} className="text-primary-500" />
-                        <span className="font-medium">{loc}</span>
+                        <div className="bg-slate-100 p-2 rounded-xl text-slate-500">
+                          <MapPin size={16} />
+                        </div>
+                        <span className="font-bold">{loc}</span>
                       </button>
                     ))}
                   </div>
                 )}
               </div>
 
-              <div className="hidden md:flex h-12 w-px bg-slate-200 mx-2"></div>
+              <div className="hidden lg:block h-10 w-px bg-slate-100"></div>
 
-              <div className="flex-grow w-full">
-                <div className="flex items-center px-4 py-3 rounded-2xl bg-slate-50 border border-transparent">
-                  <Calendar size={20} className="text-slate-400 mr-3" />
-                  <span className="text-slate-400 text-sm font-medium">Add dates</span>
+              {/* Dates */}
+              <div className="flex-grow w-full grid grid-cols-2">
+                <div className="flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer border-r border-slate-50">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check In</label>
+                  <input 
+                    type="date" 
+                    className="bg-transparent border-none focus:outline-none w-full text-sm font-bold text-slate-500 cursor-pointer"
+                    value={dates.checkIn}
+                    onChange={(e) => setDates({ ...dates, checkIn: e.target.value })}
+                  />
+                </div>
+                <div className="flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check Out</label>
+                  <input 
+                    type="date" 
+                    className="bg-transparent border-none focus:outline-none w-full text-sm font-bold text-slate-500 cursor-pointer"
+                    value={dates.checkOut}
+                    onChange={(e) => setDates({ ...dates, checkOut: e.target.value })}
+                  />
                 </div>
               </div>
 
-              <Button type="submit" className="w-full md:w-auto h-14 px-8 rounded-2xl shadow-lg shadow-primary-600/20">
+              <div className="hidden lg:block h-10 w-px bg-slate-100"></div>
+
+              {/* Guests */}
+              <div className="w-full lg:w-48">
+                <div className="flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer">
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Travelers</label>
+                  <select 
+                    className="bg-transparent border-none focus:outline-none w-full text-sm font-bold text-slate-500 cursor-pointer appearance-none"
+                    value={guests}
+                    onChange={(e) => setGuests(e.target.value)}
+                  >
+                    <option value="1">1 Guest</option>
+                    <option value="2">2 Guests</option>
+                    <option value="3">3 Guests</option>
+                    <option value="4">4+ Guests</option>
+                  </select>
+                </div>
+              </div>
+
+              <Button type="submit" className="w-full lg:w-auto h-14 px-10 rounded-[24px] shadow-xl shadow-primary-600/20 bg-primary-600 hover:bg-primary-700 transition-all transform hover:scale-[1.02] active:scale-[0.98]">
                 <Search size={20} className="mr-2" /> Search
               </Button>
             </form>
@@ -118,59 +166,95 @@ const Home: React.FC = () => {
       </section>
 
       {/* Featured Hotels */}
-      <section className="py-24 bg-white">
-        <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-            <div>
-              <h2 className="text-4xl font-display font-extrabold text-slate-900">Featured Stays</h2>
-              <p className="text-slate-500 mt-2 text-lg">Hand-picked premium hotels for your next journey.</p>
+      <section className="py-32 bg-white relative overflow-hidden">
+        {/* Subtle decorative elements */}
+        <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-primary-50/30 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
+        <div className="absolute bottom-0 left-0 w-1/4 h-1/4 bg-slate-100 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/2"></div>
+
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+            <div className="max-w-2xl">
+              <h2 className="text-4xl md:text-5xl font-display font-black text-slate-900 tracking-tight">
+                Featured <span className="text-primary-600">Stays</span>
+              </h2>
+              <p className="text-slate-500 mt-4 text-xl leading-relaxed">
+                Experience the pinnacle of luxury and comfort with our hand-picked selection of premium hotels.
+              </p>
             </div>
-            <Link to="/search" className="flex items-center gap-2 text-primary-600 font-bold group">
-              View all <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+            <Link 
+              to="/search" 
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-slate-900 text-white font-bold hover:bg-primary-600 transition-all group shadow-xl shadow-slate-900/10 hover:shadow-primary-600/20"
+            >
+              Explore all <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {isLoading ? (
               Array(4).fill(0).map((_, i) => <HotelCardSkeleton key={i} />)
             ) : (
               homeData?.featuredHotels?.map((hotel) => (
                 <motion.div
                   key={hotel.id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
                 >
                   <HotelCard hotel={hotel} />
                 </motion.div>
               ))
             )}
           </div>
+          
+          {/* Empty state for featured hotels */}
+          {!isLoading && (!homeData?.featuredHotels || homeData.featuredHotels.length === 0) && (
+            <div className="text-center py-20 bg-slate-50 rounded-[40px] border border-dashed border-slate-200">
+              <p className="text-slate-400 font-medium">No featured hotels available at the moment.</p>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Top Locations */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-32 bg-slate-50/50">
         <div className="container mx-auto px-6">
-          <h2 className="text-4xl font-display font-extrabold text-slate-900 mb-12 text-center">Top Destinations</h2>
+          <div className="text-center max-w-3xl mx-auto mb-20">
+            <h2 className="text-4xl md:text-5xl font-display font-black text-slate-900 tracking-tight mb-6">Top <span className="text-primary-600">Destinations</span></h2>
+            <p className="text-slate-500 text-xl leading-relaxed">
+              Discover the most popular places to stay and explore around the world.
+            </p>
+          </div>
           
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-            {homeData?.topLocations?.map((loc, i) => (
-              <button
-                key={i}
-                onClick={() => navigate(`/search?location=${encodeURIComponent(loc)}`)}
-                className="group relative h-64 rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all"
-              >
-                <img 
-                  src={`https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&q=80&w=600`} 
-                  alt={loc} 
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-6">
-                  <span className="text-white font-bold text-lg">{loc}</span>
-                </div>
-              </button>
-            ))}
+            {homeData?.topLocations?.map((loc, i) => {
+              const locationImages = [
+                "https://images.unsplash.com/photo-1596422846543-75c6fc18a594?auto=format&fit=crop&q=80&w=600",
+                "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&q=80&w=600",
+                "https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&q=80&w=600",
+                "https://images.unsplash.com/photo-1590050752117-23a9d7fc91db?auto=format&fit=crop&q=80&w=600",
+                "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&q=80&w=600",
+                "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=600"
+              ];
+              return (
+                <button
+                  key={i}
+                  onClick={() => navigate(`/search?location=${encodeURIComponent(loc)}`)}
+                  className="group relative h-80 rounded-[40px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-700"
+                >
+                  <img 
+                    src={locationImages[i % locationImages.length]} 
+                    alt={loc} 
+                    className="w-full h-full object-cover group-hover:scale-125 transition-transform duration-1000"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent flex flex-col justify-end p-8">
+                    <span className="text-white font-black text-2xl tracking-tight mb-1 group-hover:translate-y-[-4px] transition-transform duration-500">{loc}</span>
+                    <div className="h-1 w-12 bg-primary-500 rounded-full group-hover:w-20 transition-all duration-500"></div>
+                    <span className="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em] mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">View Stays</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

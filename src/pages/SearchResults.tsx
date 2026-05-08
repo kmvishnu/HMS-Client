@@ -114,7 +114,7 @@ const SearchResults: React.FC = () => {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-2xl font-bold text-slate-900">
-                {isLoading ? 'Searching...' : `${data?.total || 0} stays in ${location || 'all locations'}`}
+                {isLoading ? 'Searching...' : `${data?.length || 0} stays in ${location || 'all locations'}`}
               </h1>
               <p className="text-slate-500 mt-1">Review availability and book your perfect stay.</p>
             </div>
@@ -131,31 +131,12 @@ const SearchResults: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {Array(6).fill(0).map((_, i) => <HotelCardSkeleton key={i} />)}
             </div>
-          ) : (data?.hotels?.length ?? 0) > 0 ? (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {data?.hotels?.map((hotel: any) => (
-                  <HotelCard key={hotel.id} hotel={hotel} />
-                ))}
-              </div>
-              
-              {/* Pagination */}
-              { (data?.totalPages ?? 0) > 1 && (
-                <div className="mt-16 flex justify-center gap-2">
-                  {Array.from({ length: data?.totalPages || 0 }).map((_, i) => (
-                    <Button
-                      key={i}
-                      variant={page === i + 1 ? 'primary' : 'outline'}
-                      size="sm"
-                      className="w-10 h-10 p-0"
-                      onClick={() => updateFilters({ page: (i + 1).toString() })}
-                    >
-                      {i + 1}
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </>
+          ) : (data?.length ?? 0) > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {data?.map((hotel: any) => (
+                <HotelCard key={hotel.id} hotel={hotel} />
+              ))}
+            </div>
           ) : (
             <EmptyState
               title="No hotels found"
