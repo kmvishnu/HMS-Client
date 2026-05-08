@@ -31,7 +31,7 @@ const Navbar: React.FC = () => {
             <Hotel size={24} />
           </div>
           <span className="text-2xl font-display font-bold tracking-tight text-slate-900">
-            HMS<span className="text-primary-600">.</span>
+            BookMyStay<span className="text-primary-600">.</span>
           </span>
         </Link>
 

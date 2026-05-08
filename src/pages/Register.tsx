@@ -41,7 +41,7 @@ const Register: React.FC = () => {
       <Card className="w-full max-w-2xl p-8 md:p-12 shadow-2xl">
         <div className="text-center mb-10">
           <h1 className="text-3xl font-display font-bold text-slate-900">Create an Account</h1>
-          <p className="text-slate-500 mt-2">Join HMS and start booking premium stays worldwide.</p>
+          <p className="text-slate-500 mt-2">Join BookMyStay and start booking premium stays worldwide.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">

@@ -1,7 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import toast from 'react-hot-toast';
 
-const API_BASE_URL = 'http://localhost:8081';
+const API_BASE_URL = 'https://hms-server-mu.vercel.app';
 
 const client = axios.create({
   baseURL: API_BASE_URL,

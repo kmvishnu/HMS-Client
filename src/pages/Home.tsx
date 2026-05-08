@@ -132,7 +132,7 @@ const Home: React.FC = () => {
 
               {/* Dates */}
               <div className="flex-grow w-full grid grid-cols-2">
-                <div className={`flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer border-r border-slate-50 ${!checkIn && 'ring-1 ring-primary-500/20'}`}>
+                <div className={`flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer border-r border-slate-50 ${!checkIn && 'ring-0 ring-primary-400/20'}`}>
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check In</label>
                   <input 
                     type="date" 
@@ -142,7 +142,7 @@ const Home: React.FC = () => {
                     onChange={(e) => setCheckIn(e.target.value)}
                   />
                 </div>
-                <div className={`flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer ${!checkOut && 'ring-1 ring-primary-500/20'}`}>
+                <div className={`flex flex-col px-6 py-3 rounded-[24px] hover:bg-slate-50 transition-all cursor-pointer ${!checkOut && 'ring-0 ring-primary-400/20'}`}>
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check Out</label>
                   <input 
                     type="date" 

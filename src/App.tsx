@@ -15,10 +15,10 @@ function App() {
         <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
           <div className="col-span-1 md:col-span-2">
             <span className="text-2xl font-display font-bold tracking-tight text-slate-900">
-              HMS<span className="text-primary-600">.</span>
+              BookMyStay<span className="text-primary-600">.</span>
             </span>
             <p className="mt-4 text-slate-500 max-w-sm leading-relaxed">
-              Experience the world with HMS. We provide premium stays and unforgettable experiences in the world's most beautiful locations.
+              Experience the world with BookMyStay. We provide premium stays and unforgettable experiences in the world's most beautiful locations.
             </p>
           </div>
           <div>
@@ -39,7 +39,7 @@ function App() {
           </div>
         </div>
         <div className="container mx-auto px-6 mt-16 pt-8 border-t border-slate-200/60 text-center text-slate-500 text-sm">
-          &copy; {new Date().getFullYear()} HMS - Premium Hotel Booking. All rights reserved.
+          &copy; {new Date().getFullYear()} BookMyStay - Premium Hotel Booking. All rights reserved.
         </div>
       </footer>
     </div>
