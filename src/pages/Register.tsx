@@ -5,6 +5,7 @@ import { useRegister } from '../hooks/useAuthHooks';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Card from '../components/ui/Card';
+import toast from 'react-hot-toast';
 
 const Register: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -25,7 +26,8 @@ const Register: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.password !== formData.confirmPassword) {
-      return; // Add toast error
+      toast.error('Passwords do not match');
+      return;
     }
 
     const { confirmPassword, ...registerData } = formData;
