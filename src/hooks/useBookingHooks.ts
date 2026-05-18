@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import client from '../api/client';
 import toast from 'react-hot-toast';
 
@@ -22,6 +22,8 @@ export const useBookingPreview = () => {
 };
 
 export const useCreateBooking = () => {
+  const queryClient = useQueryClient();
+  
   return useMutation({
     mutationFn: async (bookingData: any) => {
       const response = await client.post<any>('/bookings', bookingData);
@@ -35,6 +37,7 @@ export const useCreateBooking = () => {
     },
     onSuccess: () => {
       toast.success('Booking created successfully!');
+      queryClient.invalidateQueries({ queryKey: ['bookings'] });
     },
   });
 };

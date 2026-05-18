@@ -76,14 +76,20 @@ const HotelDetails: React.FC = () => {
     <div className="container mx-auto px-6 py-12">
       {/* Image Gallery */}
       <div className="grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-4 h-[500px] mb-12">
-        <div className="md:col-span-2 md:row-span-2 rounded-3xl overflow-hidden shadow-lg group">
-          <img src={hotel.images[0]} alt={hotel.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        <div className="md:col-span-2 md:row-span-2 rounded-3xl overflow-hidden shadow-lg group bg-slate-100">
+          <img src={hotel.images?.[0] || 'https://images.unsplash.com/photo-1542314831-c6a4d1409e50?auto=format&fit=crop&q=80&w=800'} alt={hotel.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
         </div>
-        {hotel.images?.slice(1, 5).map((img: string, i: number) => (
-          <div key={i} className="rounded-2xl overflow-hidden shadow-md group">
+        {hotel.images && hotel.images.length > 1 ? hotel.images.slice(1, 5).map((img: string, i: number) => (
+          <div key={i} className="rounded-2xl overflow-hidden shadow-md group bg-slate-100">
             <img src={img} alt={`${hotel.name} ${i + 1}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
           </div>
-        ))}
+        )) : (
+          [1, 2, 3, 4].map(i => (
+            <div key={i} className="rounded-2xl overflow-hidden shadow-md group bg-slate-100">
+              <img src={`https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&q=80&w=800&sig=${i}`} alt="Hotel Preview" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+            </div>
+          ))
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">

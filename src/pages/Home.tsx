@@ -7,8 +7,37 @@ import HotelCard from '../features/hotels/HotelCard';
 import { HotelCardSkeleton } from '../components/ui/Skeleton';
 import { motion } from 'framer-motion';
 import { useSearchContext } from '../context/SearchContext';
-import { validateDateRange, getTodayStr } from '../utils/dateUtils';
+import { validateDateRange, getTodayStr, getTomorrowStr } from '../utils/dateUtils';
 import toast from 'react-hot-toast';
+
+const normalize = (str: string) =>
+  str.trim().toLowerCase().replace(/\s+/g, '');
+
+const getLocationImage = (location: string) => {
+  const query = encodeURIComponent(location + " city");
+  return `https://source.unsplash.com/600x400/?${query}`;
+};
+
+const cityMap: Record<string, string> = {
+  trivandrum: 'https://images.unsplash.com/photo-1593693397690-362bb9ae26a2?auto=format&fit=crop&w=600&q=80',
+  thrissur: 'https://images.unsplash.com/photo-1620766165457-a80fe592170d?auto=format&fit=crop&w=600&q=80',
+  kochi: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=600&q=80'
+};
+
+const fallbackImages = [
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80'
+];
+
+const imageCache = new Map<string, string>();
+
+const getCachedImage = (loc: string) => {
+  if (!imageCache.has(loc)) {
+    imageCache.set(loc, getLocationImage(loc));
+  }
+  return imageCache.get(loc)!;
+};
 
 const Home: React.FC = () => {
   const { 
@@ -97,7 +126,7 @@ const Home: React.FC = () => {
                     <input
                       type="text"
                       placeholder="Where are you going?"
-                      className="bg-transparent border-none focus:outline-none w-full text-slate-900 font-bold placeholder:text-slate-400"
+                      className="bg-transparent border-none focus:outline-none w-full text-slate-900 font-bold placeholder:text-slate-500"
                       value={location}
                       onChange={(e) => {
                         setLocation(e.target.value);
@@ -136,7 +165,7 @@ const Home: React.FC = () => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check In</label>
                   <input 
                     type="date" 
-                    className="bg-transparent border-none focus:outline-none w-full text-sm font-bold text-slate-500 cursor-pointer"
+                    className="bg-transparent border-none focus:outline-none w-full text-sm font-sans font-bold text-slate-500 cursor-pointer"
                     value={checkIn}
                     min={getTodayStr()}
                     onChange={(e) => setCheckIn(e.target.value)}
@@ -146,7 +175,7 @@ const Home: React.FC = () => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.1em] block mb-1">Check Out</label>
                   <input 
                     type="date" 
-                    className="bg-transparent border-none focus:outline-none w-full text-sm font-bold text-slate-500 cursor-pointer"
+                    className="bg-transparent border-none focus:outline-none w-full text-sm font-sans font-bold text-slate-500 cursor-pointer"
                     value={checkOut}
                     min={checkIn || getTodayStr()}
                     onChange={(e) => setCheckOut(e.target.value)}
@@ -242,35 +271,40 @@ const Home: React.FC = () => {
             </p>
           </div>
           
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-            {homeData?.topLocations?.map((loc, i) => {
-              const locationImages = [
-                "https://images.unsplash.com/photo-1596422846543-75c6fc18a594?auto=format&fit=crop&q=80&w=600",
-                "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&q=80&w=600",
-                "https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&q=80&w=600",
-                "https://images.unsplash.com/photo-1590050752117-23a9d7fc91db?auto=format&fit=crop&q=80&w=600",
-                "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&q=80&w=600",
-                "https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&q=80&w=600"
-              ];
-              return (
-                <button
-                  key={i}
-                  onClick={() => navigate(`/search?location=${encodeURIComponent(loc)}`)}
-                  className="group relative h-80 rounded-[40px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-700"
-                >
-                  <img 
-                    src={locationImages[i % locationImages.length]} 
-                    alt={loc} 
-                    className="w-full h-full object-cover group-hover:scale-125 transition-transform duration-1000"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent flex flex-col justify-end p-8">
-                    <span className="text-white font-black text-2xl tracking-tight mb-1 group-hover:translate-y-[-4px] transition-transform duration-500">{loc}</span>
-                    <div className="h-1 w-12 bg-primary-500 rounded-full group-hover:w-20 transition-all duration-500"></div>
-                    <span className="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em] mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">View Stays</span>
-                  </div>
-                </button>
-              );
-            })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            {homeData?.topLocations && homeData.topLocations.length > 0 ? (
+              homeData.topLocations.map((loc, i) => {
+                const key = normalize(loc);
+                const imgUrl = cityMap[key] || getCachedImage(loc);
+
+                return (
+                  <button
+                    key={i}
+                    onClick={() => navigate(`/search?location=${encodeURIComponent(loc)}&checkIn=${getTodayStr()}&checkOut=${getTomorrowStr()}`)}
+                    className="group relative h-80 rounded-[40px] overflow-hidden shadow-md hover:shadow-2xl transition-all duration-700"
+                  >
+                    <img 
+                      src={imgUrl} 
+                      alt={loc} 
+                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                      onError={(e) => {
+                        const fallback = fallbackImages[i % fallbackImages.length];
+                        e.currentTarget.src = fallback;
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent flex flex-col justify-end p-8">
+                      <span className="text-white font-black text-2xl tracking-tight mb-1 group-hover:translate-y-[-4px] transition-transform duration-500">{loc}</span>
+                      <div className="h-1 w-12 bg-primary-500 rounded-full group-hover:w-20 transition-all duration-500"></div>
+                      <span className="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em] mt-3 opacity-0 group-hover:opacity-100 transition-opacity duration-500">View Stays</span>
+                    </div>
+                  </button>
+                );
+              })
+            ) : !isLoading && (
+              <div className="col-span-full text-center py-20 bg-slate-50 rounded-[40px] border border-dashed border-slate-200">
+                <p className="text-slate-400 font-medium">No top destinations available at the moment.</p>
+              </div>
+            )}
           </div>
         </div>
       </section>
