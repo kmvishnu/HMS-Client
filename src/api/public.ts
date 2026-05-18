@@ -101,6 +101,10 @@ export const useHotelDetails = (id: string, checkIn?: string, checkOut?: string)
         images: h.image_urls || h.images || [],
         minPrice: finalMinPrice,
         available: derivedAvailability,
+        roomTypes: h.roomTypes?.map((r: any) => ({
+          ...r,
+          images: r.images?.map((img: any) => typeof img === 'string' ? img : img.image_url).filter(Boolean) || []
+        })) || []
       };
 
       console.log('Hotel details transformed:', transformed);

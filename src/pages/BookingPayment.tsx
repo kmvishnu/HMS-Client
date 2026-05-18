@@ -78,11 +78,11 @@ const BookingPayment: React.FC = () => {
             </h3>
             
             <form onSubmit={handlePay} className="space-y-6">
-              <Input label="Cardholder Name" placeholder="e.g. JOHN DOE" className="rounded-2xl" required />
-              <Input label="Card Number" placeholder="0000 0000 0000 0000" maxLength={16} className="rounded-2xl" required />
+              <Input label="Cardholder Name" placeholder="e.g. JOHN DOE" className="rounded-2xl" pattern="[a-zA-Z\s]+" title="Name should only contain letters and spaces" required />
+              <Input label="Card Number" placeholder="0000 0000 0000 0000" maxLength={19} className="rounded-2xl" pattern="\d{16}" inputMode="numeric" title="Card number must be 16 digits" required />
               <div className="grid grid-cols-2 gap-6">
-                <Input label="Expiry Date" placeholder="MM/YY" maxLength={5} className="rounded-2xl" required />
-                <Input label="CVV" placeholder="•••" maxLength={3} type="password" className="rounded-2xl" required />
+                <Input label="Expiry Date" placeholder="MM/YY" maxLength={5} className="rounded-2xl" pattern="(0[1-9]|1[0-2])\/?([0-9]{2})" title="Expiry must be MM/YY" required />
+                <Input label="CVV" placeholder="•••" maxLength={4} type="password" className="rounded-2xl" pattern="\d{3,4}" inputMode="numeric" title="CVV must be 3 or 4 digits" required />
               </div>
 
               <div className="p-6 bg-slate-50 border border-slate-100 rounded-[24px] flex items-start gap-4">

@@ -67,14 +67,14 @@ const BookingSuccess: React.FC = () => {
                   <div className="p-3 bg-slate-50 rounded-xl text-primary-600"><MapPin size={20} /></div>
                   <div>
                     <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Hotel</div>
-                    <div className="font-bold text-slate-700">{booking.hotelName || booking.roomType?.hotel?.name || 'Your Luxury Hotel'}</div>
+                    <div className="font-bold text-slate-700">{booking.hotel_name || booking.roomType?.hotel?.name || 'Your Luxury Hotel'}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-slate-50 rounded-xl text-primary-600"><ShieldCheck size={20} /></div>
                   <div>
                     <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Room Type</div>
-                    <div className="font-bold text-slate-700">{booking.roomTypeName || booking.roomType?.name || 'Standard Room'}</div>
+                    <div className="font-bold text-slate-700">{booking.room_type_name || booking.roomType?.name || 'Standard Room'}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">

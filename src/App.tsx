@@ -38,8 +38,13 @@ function App() {
             </ul>
           </div>
         </div>
-        <div className="container mx-auto px-6 mt-16 pt-8 border-t border-slate-200/60 text-center text-slate-500 text-sm">
-          &copy; {new Date().getFullYear()} BookMyStay - Premium Hotel Booking. All rights reserved.
+        <div className="container mx-auto px-6 mt-16 pt-8 border-t border-slate-200/60 flex flex-col md:flex-row items-center justify-between gap-4 text-slate-500 text-sm">
+          <div>
+            &copy; {new Date().getFullYear()} BookMyStay - Premium Hotel Booking. All rights reserved.
+          </div>
+          <div className="flex items-center gap-1">
+            Built with ❤️ by <a href="https://kmvishnu.in" target="_blank" rel="noreferrer" className="font-bold text-slate-700 hover:text-primary-600 transition-colors">Vishnu KM</a>
+          </div>
         </div>
       </footer>
     </div>
